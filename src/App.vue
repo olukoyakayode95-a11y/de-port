@@ -1,5 +1,15 @@
 <script setup>
-import { onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
+import profileImg from './assets/profile.jpg'
+import schoolWebsiteImg from './assets/school-website.jpg'
+
+const isDark = ref(true)
+
+const toggleTheme = () => {
+  isDark.value = !isDark.value
+  document.body.classList.toggle('light', !isDark.value)
+  localStorage.setItem('theme', isDark.value ? 'dark' : 'light')
+}
 
 const scrollToTop = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -25,6 +35,13 @@ const handleSend = () => {
 let cleanupFns = []
 
 onMounted(() => {
+  // Restore saved theme preference
+  const saved = localStorage.getItem('theme')
+  if (saved === 'light') {
+    isDark.value = false
+    document.body.classList.add('light')
+  }
+
   const cursor = document.getElementById('cursor')
   const cursorRing = document.getElementById('cursorRing')
   let mx = 0
@@ -200,6 +217,9 @@ onUnmounted(() => {
           <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
           <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
+        <button class="theme-toggle me-2" @click="toggleTheme" :title="isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'">
+          <i :class="isDark ? 'bi bi-sun' : 'bi bi-moon-stars'"></i>
+        </button>
         <a class="btn btn-custom" href="#">View Resume <i class="bi bi-download ms-1"></i></a>
       </div>
     </div>
@@ -402,7 +422,9 @@ onUnmounted(() => {
   <section id="projects" class="container">
     <div class="col-md-6 col-lg-4 reveal">
       <div class="project-card">
-        <div class="project-thumb" style="background:linear-gradient(135deg,#1a0d1f,#2a1530)"></div>
+        <div class="project-thumb" style="overflow:hidden;padding:0">
+            <img :src="schoolWebsiteImg" alt="School Website Project" style="width:100%;height:100%;object-fit:cover;display:block;" />
+          </div>
         <div class="project-body">
           <h6 class="mb-1" style="color:var(--heading)">SCHOOL WEBSITE</h6>
           <p style="font-size:0.82rem;color:var(--muted)">A fully responsive school website built to improve
@@ -410,7 +432,7 @@ onUnmounted(() => {
           <div class="project-tags"><span class="tag">Vue.js</span><span class="tag">Tailwind</span></div>
           <div class="project-links"><a href="#"><i class="bi bi-github"></i></a><a href="#"><i
                 class="bi bi-box-arrow-up-right"></i></a></div>
-          <a href="https://ijebu-ode-grammar-schooll.vercel.app" target="_blank"
+          <a href="https://ijebu-ode-grammar-school-full-proje-five.vercel.app/" target="_blank"
             class="btn btn-sm btn-outline-info">Visit Project</a>
         </div>
       </div>
@@ -425,7 +447,7 @@ onUnmounted(() => {
             <div class="orbit-ring"></div>
             <div class="avatar-circle">
               <img
-                src="https://scontent-los4-1.xx.fbcdn.net/v/t39.30808-6/668097098_952598457349855_1447781688817992359_n.jpg?_nc_cat=109&ccb=1-7&_nc_sid=7b2446&_nc_eui2=AeHmUYiyNDgevuou0XiSlFWHoD65KmYiM-ygPrkqZiIz7Ce2lnXI8DU7McqprgF_o7fPUZStdjzPPGMCquBudHj5&_nc_ohc=yYedTzvWYZwQ7kNvwEJuY7q&_nc_oc=Adrp-5AhcRIPcnWws28jwDqljqQTKIEv6lYqOPoxaWe13m0KS92v8_9QAicsMpwj9yG99-3HdyD883LBoYT0znhg&_nc_zt=23&_nc_ht=scontent-los4-1.xx&_nc_gid=ONsRsl_WcLMensjGBaxBAw&oh=00_Af3JHldsA4zjNBAgzQqi6CA-gf8SV_izsCXdsvG6v56oCw&oe=69F1537C"
+                :src="profileImg"
                 alt="Olukoya Kayode" />
             </div>
             <div class="tech-badge badge-html">5</div>
@@ -624,7 +646,7 @@ onUnmounted(() => {
             <li><a href="#">Responsive Design</a></li>
             <li><a href="#">Performance Audit</a></li>
           </ul>
-        </div>
+        </div> 
         <div class="col-lg-4">
           <p class="footer-title">Get In Touch</p>
           <ul class="footer-links">
@@ -675,6 +697,75 @@ onUnmounted(() => {
   --text: #cdd5df;
   --muted: #9ba5b0;
   --heading: #e6edf3;
+}
+
+/* ── Light mode overrides ── */
+body.light {
+  --bg: #f0f4f8;
+  --bg2: #ffffff;
+  --bg3: #e2e8f0;
+  --border: #cbd5e1;
+  --text: #334155;
+  --muted: #64748b;
+  --heading: #0f172a;
+}
+
+body.light .navbar {
+  background: rgba(240, 244, 248, 0.95);
+}
+
+body.light .hero::before {
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(0, 229, 195, 0.1) 0%, transparent 70%);
+}
+
+body.light .hero-grid {
+  background-image: linear-gradient(rgba(0, 229, 195, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 195, 0.07) 1px, transparent 1px);
+}
+
+body.light .social a {
+  background: var(--bg3);
+  color: var(--heading);
+}
+
+body.light .active-card p {
+  color: #0b0f1a;
+}
+
+body.light .avatar-circle {
+  background: #e2e8f0;
+}
+
+body.light footer {
+  background: var(--bg2);
+}
+
+/* ── Theme toggle button ── */
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg3);
+  color: var(--teal);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s, border-color 0.25s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  background: var(--teal);
+  color: black;
+  border-color: var(--teal);
+  transform: rotate(20deg);
+}
+
+/* ── Smooth theme transition ── */
+body, body * {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
 }
 
 html {
